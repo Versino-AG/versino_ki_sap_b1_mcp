@@ -1,4 +1,4 @@
-<!-- translation-of: installation-windows.md@329da3256497 -->
+<!-- translation-of: installation-windows.md@5de94646b941 -->
 
 # Připojení SAP-B1-MCP k Claude Desktop a dalším LLM (Windows, manuálně)
 
@@ -45,8 +45,11 @@ SAP_AUTH_MODE=basic
 # Přístupový režim: READ_ONLY nebo READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Jen při self-signed SL certifikátu
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Jen při self-signed SL certifikátu nebo vlastní CA: její certifikát CA
+# (PEM); ověřování certifikátu zůstane zapnuté
+# SAP_CA_BUNDLE=C:\sapb1-mcp\sap-ca.pem
+# Nouzové řešení jen pro testovací systémy, vypíná ověřování:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Veřejná adresa této instance — potřebná pro browser-login v Claude
 # Desktop (jinak "connect" nevrátí login link). Lokálně/stejný stroj:
@@ -91,7 +94,7 @@ vyžaduje Node.js): `%APPDATA%\Claude\claude_desktop_config.json`:
   "mcpServers": {
     "sapb1-mcp": {
       "command": "npx",
-      "args": ["mcp-remote", "http://127.0.0.1:8000/mcp"]
+      "args": ["mcp-remote@0.16.6", "http://127.0.0.1:8000/mcp"]
     }
   }
 }
@@ -100,7 +103,7 @@ Poté restartovat Claude Desktop.
 
 ## 5. Ostatní MCP klienti (Cline, Continue, Cursor, vlastní agenti …)
 - **Klienti podporující streamable HTTP:** míří přímo na `http://<host>:8000/mcp`.
-- **Jen-stdio klienti:** stejný `mcp-remote` bridge jako výše (`npx mcp-remote <url>`).
+- **Jen-stdio klienti:** stejný `mcp-remote` bridge jako výše (`npx mcp-remote@0.16.6 <url>`).
 
 ## 6. První použití
 V klientovi zavolat nástroj **`connect`**. Server vyžádá SAP přihlášení

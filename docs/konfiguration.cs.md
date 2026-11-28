@@ -1,4 +1,4 @@
-<!-- translation-of: konfiguration.md@b1cadeed8998 -->
+<!-- translation-of: konfiguration.md@ec10e085948f -->
 
 # Konfigurace (`.env`)
 
@@ -25,8 +25,11 @@ SAP_AUTH_MODE=basic
 # Přístupový režim: READ_ONLY nebo READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Jen při self-signed SL certifikátu
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Jen při self-signed SL certifikátu nebo vlastní CA: její certifikát CA
+# (PEM); ověřování certifikátu zůstane zapnuté
+# SAP_CA_BUNDLE=C:\sapb1-mcp\sap-ca.pem
+# Nouzové řešení jen pro testovací systémy, vypíná ověřování:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Veřejná adresa této instance — potřebná pro browser-login (Claude Desktop).
 # Lokálně: http://127.0.0.1:8000 (port musí sedět se spuštěním serveru); v síti HTTPS URL.
@@ -43,12 +46,13 @@ SAP_PUBLIC_URL=http://127.0.0.1:8000
 | `SAP_BASE_URL` | – | URL Service Layeru, např. `https://host:50000/b1s/v2/` |
 | `SAP_DATABASES` | – | Vybíratelné CompanyDB (seznam oddělený čárkou) |
 | `SAP_OPERATION_MODE` | `READ_ONLY` | `READ_ONLY` nebo `READ_WRITE`. V režimu `READ_ONLY` se zápisové nástroje (`sap_create`, `sap_update`, `sap_delete`, `sap_action`) **vůbec nenabízejí**; `sap_attachment` zůstává pro `info`/`download` a nahrávání odmítá a `sap_deploy_queries` si ponechá zkušební běh (odmítne se jen skutečné nasazení). Po změně režimu server restartujte (LLM klient načte seznam nástrojů znovu při dalším připojení). Které nástroje existují, závisí navíc na edici licence → [lizenz.cs.md](lizenz.cs.md) |
-| `SAP_ALLOW_SELF_SIGNED_CERT` | `false` | povolit self-signed SL certifikát |
+| `SAP_ALLOW_SELF_SIGNED_CERT` | `false` | akceptovat self-signed certifikát SL/IdP **bez ověření** (ověřování vypnuté, `doctor` varuje). Lépe: `SAP_CA_BUNDLE` |
+| `SAP_CA_BUNDLE` | – | soubor CA (PEM), který podepsal certifikáty SL/IdP/SLD. Ověřování zůstává zapnuté a této CA důvěřuje navíc k systémovým CA. Chybějící nebo nečitelný soubor zastaví start |
 | `SAP_MAX_PAGE_SIZE` | `200` | max. řádků na stránku |
 | `SAP_MAX_CONCURRENT_REQUESTS` | `10` | paralelní SL požadavky |
 | `SAP_TIMEOUT_SECONDS` | `60` | HTTP timeout požadavků na Service Layer |
 | `SAP_IDLE_LOGOUT_SECONDS` | `1500` | nečinnost, po které se uživatelská relace automaticky odhlásí |
-| `SAP_LOG_LEVEL` | `INFO` | úroveň logu konzole / protokolu služby (`DEBUG`, `INFO`, `WARNING`, `ERROR`). Soubor logu a auditní soubor přihlášení si nezávisle na tom ponechávají `WARNING` a výše. `DEBUG` platí jen pro server samotný; knihovny třetích stran zůstávají na `INFO` — jejich debug trace obsahuje cookie relace SAP. `DEBUG` vypisuje na konzoli každý požadavek na Service Layer včetně URL a hodnot filtrů (obchodní data) — ne pro sdílené terminály. Neznámá hodnota se s varováním vrátí na `INFO` |
+| `SAP_LOG_LEVEL` | `INFO` | úroveň logu konzole / protokolu služby (`DEBUG`, `INFO`, `WARNING`, `ERROR`). Nezávisle na tom si soubor logu ponechává `WARNING` a výše, auditní soubor `INFO` a výše (včetně úspěšných přihlášení, zápisů a potvrzení). `DEBUG` platí jen pro server samotný; knihovny třetích stran zůstávají na `INFO` — jejich debug trace obsahuje cookie relace SAP. `DEBUG` vypisuje na konzoli každý požadavek na Service Layer včetně URL a hodnot filtrů (obchodní data) — ne pro sdílené terminály. Neznámá hodnota se s varováním vrátí na `INFO` |
 | `SAP_SESSION_MAX_SECONDS` | `28800` | absolutní délka uživatelské relace (8 h) navíc k odhlášení při nečinnosti; poté je asistent vyzván znovu zavolat `connect`. `0` = bez omezení |
 | `SAP_PHONE_HOME_INTERVAL_SECONDS` | `3600` | interval licenční kontroly phone-home |
 | `SAP_DB_SERVER_TYPE` | _auto_ | přepsat typ databáze (`HANA` / `MSSQL`); běžně rozpoznán automaticky — nastavte jen při chybné detekci |
@@ -116,7 +120,7 @@ spolehnete.
 | Proměnná | Význam |
 |---|---|
 | `SAP_AUTH_MODE` | `basic` (uživatel/heslo přímo na SL) nebo `bearer` (browser SSO s PKCE, token při každém volání — od FP 2208 s tokeny SAP Authentication Serveru; pokud tokeny vydává vlastní Identity Provider, viz poznámka v sso-keycloak.cs.md) |
-| `SAP_DISABLE_INLINE_LOGIN` | přihlášení jen přes dialog/web UI, nikdy jako argument v chatu. **Výchozí `true`, jakmile je nastaveno `SAP_PUBLIC_URL`** (síťová instalace); `false` jen lokálně nebo jako vědomé opt-in (`doctor` varuje) |
+| `SAP_DISABLE_INLINE_LOGIN` | přihlášení jen přes dialog, přihlašovací kartu nebo web UI, nikdy jako argument v chatu. **Výchozí `true`** v každém režimu; `false` jen jako vědomé opt-in (`doctor` varuje u síťových instalací) |
 | `SAP_LOGIN_DOMAIN` | doména, která se při přihlášení předřadí uživatelskému jménu zadanému bez zpětného lomítka, např. `CLOUDIAX` udělá z `c12345` jméno `CLOUDIAX\c12345` (hostované SAP, kde každý účet nese doménu). Jen název, bez lomítka. Zadá-li uživatel doménu sám, zůstane tak, jak ji napsal. Prázdné (výchozí) = vypnuto |
 | `SAP_WEB_LOGIN_AUTO_CLOSE` | po úspěšném přihlášení v prohlížeči stránka sama zavře svou kartu, uživatel je rovnou zpět v chatu (výchozí `true`). Platí pro přihlašovací odkaz z chatu; kde to prohlížeč odmítne (návrat ze SSO, vestavěné prohlížeče, karta s historií), zůstane stránka s tiketem jako dosud. `false` stránku vždy ponechá, např. aby správce hesel mohl nabídnout uložení |
 | `SAP_WEB_THEME` | vzhled stránek v prohlížeči: `versino` (výchozí) nebo `cloudiax` (vzhled partnera). Neznámá hodnota zastaví start a vypíše povolené. Viz branding.cs.md |
@@ -183,8 +187,8 @@ Phone-Home / automatické obnovení předplatného (běžný případ): viz [liz
   skutečně žádoucí. Instance jen pro čtení zápisové nástroje LLM klientovi vůbec
   nezobrazí, asistent se je tedy ani nemůže pokusit použít.
 - `SAP_DISABLE_INLINE_LOGIN=true` zajistí, že se SAP přihlašovací údaje nikdy
-  nedostanou do kontextu LLM (přihlášení jen přes dialog/web UI). U síťových
-  instalací (nastavené `SAP_PUBLIC_URL`) je to výchozí.
+  nedostanou do kontextu LLM (přihlášení jen přes dialog, přihlašovací kartu nebo
+  web UI). Je to výchozí nastavení.
 - Přihlášení v prohlížeči je zabezpečené už ve výchozím stavu: přihlašovací odkaz
   nese ticket ve **fragmentu** URL (`…/login#t=…`, nikdy v logu serveru ani
   proxy); po `connect(ticket=…)` je ticket vyřazen a vrácena nová hodnota relace;
@@ -201,9 +205,24 @@ Phone-Home / automatické obnovení předplatného (běžný případ): viz [liz
   Přepínač stále funguje, ale varuje. Proměnná platí pro jediné volání `doctor`
   (instalátor ji nastavuje jen pro tento podproces) — do `.env` nepatří.
 - Pro síťový provoz zapnout TLS (nativně v MCP, nebo reverse proxy).
+- Přibalená knihovna FastMCP by se jinak při startu ptala pypi.org na novější
+  verzi. Server tuto kontrolu vypíná: `FASTMCP_CHECK_FOR_UPDATES` platí jako `off`,
+  dokud `.env` neříká jinak (`stable` nebo `prerelease` ji opět zapne). Air-gapped
+  instalace tak nedělá žádná vlastní síťová volání; spojení vedou jen na Service
+  Layer, IdP/SLD a, je-li nastaven, na licenční endpoint (phone-home).
 
 ## Logování
 
-Varování a chyby se vždy zapisují do `%APPDATA%\Versino\sapb1-mcp\sapb1-mcp.log`
-(JSON řádky, limit 1 MB — nejstarší záznamy se automaticky odstraňují).
-Cesta je pevná, aby ji podpora vždy znala.
+Server zapisuje na tři místa, vždy jako JSON řádky:
+
+| Kam | Co | Úroveň |
+|---|---|---|
+| **stderr** (okno konzole; pod systemd žurnál) | každá událost serveru | `SAP_LOG_LEVEL` (výchozí `INFO`) |
+| `sapb1-mcp.log` | varování a chyby, včetně neúspěšných přihlášení a odmítnutých zápisů | vždy `WARNING` a výše; limit 1 MB |
+| `sapb1-mcp-audit.log` | jen auditní stopa: přihlášení, provedené a odmítnuté zápisy, potvrzení zápisů — i ta úspěšná | vždy `INFO` a výše; limit 8 MB |
+
+Dosáhne-li soubor svého limitu, nejstarší záznamy se automaticky odstraní. Oba
+soubory leží v `%APPDATA%\Versino\sapb1-mcp\` (Linux: `~/.config/Versino/sapb1-mcp/`);
+u služby Windows v `<instalační složka>\logs\Versino\sapb1-mcp\`. Cesta je pevná,
+aby ji podpora vždy znala. Služba Windows stderr neuchovává, tam jsou oba soubory
+jediným záznamem.

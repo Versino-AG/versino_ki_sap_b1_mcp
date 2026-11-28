@@ -1,4 +1,4 @@
-<!-- translation-of: sso-keycloak.md@300fb6dda9a4 -->
+<!-- translation-of: sso-keycloak.md@2104f3b78d16 -->
 
 # Připojení SSO přes Keycloak (OIDC) — návod k nastavení
 
@@ -168,8 +168,9 @@ SAP_SLD_URL=https://<sap-host>:40000
 SAP_IDP_CLIENT_ID=<Client-ID z Extension Single Sign-On Manageru>
 SAP_IDP_CLIENT_SECRET=<Client-Secret>
 
-# pokud je Authentication Server a/nebo Service Layer self-signed
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# pokud je Authentication Server a/nebo Service Layer self-signed: soubor CA
+# (PEM), který je podepsal; ověřování certifikátu zůstane zapnuté
+# SAP_CA_BUNDLE=/opt/sapb1-mcp/sap-ca.pem
 ```
 
 ### Alternativa: zadat endpointy ručně
@@ -204,9 +205,10 @@ Poznámky:
 - `SAP_PUBLIC_URL` je při `bearer` **povinná**. Lokálně je přípustná i
   `http://127.0.0.1:8000` (loopback) — pak u klienta uložit `…/callback`
   přesně s touto adresou.
-- `SAP_ALLOW_SELF_SIGNED_CERT` platí **společně** pro Service Layer i Keycloak
-  a je myšlená jako **dočasné řešení** — ve střednědobém horizontu nastavit
-  platný certifikát a hodnotu vrátit na `false`.
+- Pro certifikáty self-signed použijte `SAP_CA_BUNDLE` (soubor CA, PEM): platí
+  pro Service Layer, Keycloak i SLD a ponechá ověřování zapnuté.
+  `SAP_ALLOW_SELF_SIGNED_CERT=true` vypne ověřování pro všechny a je jen
+  nouzovým řešením pro testovací systémy.
 - Pro **variantu B** platí samostatný blok — viz níže.
 
 ### Varianta B: vlastní Identity Provider (Principal Propagation)
@@ -318,7 +320,7 @@ a test v prohlížeči provést přímo na serveru (vzdálená plocha).
 | `invalid_scope` | požadovaný scope není klientovi přiřazený → vrátit `SAP_IDP_SCOPE` na `openid` nebo scope klientovi přiřadit |
 | Chyba realmu/404 | špatná `SAP_IDP_TOKEN_URL` (zkontrolovat host/port/realm) — nebo jednoduše použít `SAP_SLD_URL` |
 | „authorize_url nelze odvodit" při startu | token URL není cesta Keycloaku (např. Entra ID/Okta) → nastavit explicitně `SAP_IDP_AUTHORIZE_URL` |
-| Chyba certifikátu | self-signed → dočasně `SAP_ALLOW_SELF_SIGNED_CERT=true` |
+| Chyba certifikátu | self-signed → `SAP_CA_BUNDLE=<soubor CA (PEM)>`; jen na testovacím systému `SAP_ALLOW_SELF_SIGNED_CERT=true` |
 | Přihlášení projde, přístup ale 401 | token odmítá Service Layer: zkontrolovat Feature Package (varianta A od FP 2208), resp. registraci klienta v Extension Single Sign-On Manageru. **Od FP 2602** Service Layer navíc kontroluje claim `audience` (viz poznámka pod tabulkou) |
 | Přihlášení projde, přístup je ale odmítnutý (401/403) | uživatel není navázaný (nebo je navázaný na jinou databázi firmy) → zkontrolovat SLD *Users* (příručka pro neautentizovaný případ uvádí 401, kap. 6.8.2) |
 | „Nenalezeno navázání SLD company" | chybí navázání uživatele, nebo port 40000 není z MCP serveru dostupný |

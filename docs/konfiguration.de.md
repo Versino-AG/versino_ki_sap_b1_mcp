@@ -1,4 +1,4 @@
-<!-- translation-of: konfiguration.md@b1cadeed8998 -->
+<!-- translation-of: konfiguration.md@ec10e085948f -->
 # Konfiguration (`.env`)
 
 > 🌐 [English](konfiguration.md) · **Deutsch** · [Česky](konfiguration.cs.md)
@@ -24,8 +24,11 @@ SAP_AUTH_MODE=basic
 # Zugriffsmodus: READ_ONLY oder READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Nur bei selbstsigniertem SL-Zertifikat
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Nur bei selbstsigniertem SL-Zertifikat oder eigener CA: deren CA-Zertifikat
+# (PEM); die Zertifikatsprüfung bleibt eingeschaltet
+# SAP_CA_BUNDLE=C:\sapb1-mcp\sap-ca.pem
+# Notlösung nur für Testsysteme, schaltet die Prüfung ab:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Öffentliche Adresse dieser Instanz — nötig für den Browser-Login (Claude Desktop).
 # Lokal: http://127.0.0.1:8000 (Port muss zum Serverstart passen); im Netz die HTTPS-URL.
@@ -42,12 +45,13 @@ SAP_PUBLIC_URL=http://127.0.0.1:8000
 | `SAP_BASE_URL` | – | Service-Layer-URL, z. B. `https://host:50000/b1s/v2/` |
 | `SAP_DATABASES` | – | Wählbare CompanyDBs (Komma-Liste) |
 | `SAP_OPERATION_MODE` | `READ_ONLY` | `READ_ONLY` oder `READ_WRITE`. Im `READ_ONLY` werden die Schreib-Tools (`sap_create`, `sap_update`, `sap_delete`, `sap_action`) **gar nicht angeboten**; `sap_attachment` bleibt für `info`/`download` und lehnt Uploads ab, und `sap_deploy_queries` behält seinen Probelauf (nur das echte Ausbringen wird abgelehnt). Nach einem Moduswechsel den Server neu starten (der LLM-Client liest die Tool-Liste beim Neuverbinden neu). Welche Tools es gibt, hängt zusätzlich von der Lizenz-Edition ab → [lizenz.de.md](lizenz.de.md) |
-| `SAP_ALLOW_SELF_SIGNED_CERT` | `false` | selbstsigniertes SL-Zertifikat zulassen |
+| `SAP_ALLOW_SELF_SIGNED_CERT` | `false` | selbstsigniertes SL-/IdP-Zertifikat **ungeprüft** zulassen (Prüfung aus, `doctor` warnt). Besser: `SAP_CA_BUNDLE` |
+| `SAP_CA_BUNDLE` | – | CA-Datei (PEM), die die Zertifikate von SL/IdP/SLD signiert hat. Die Prüfung bleibt an und vertraut dieser CA zusätzlich zu den System-CAs. Fehlt die Datei oder ist sie unlesbar, startet der Server nicht |
 | `SAP_MAX_PAGE_SIZE` | `200` | max. Zeilen pro Seite |
 | `SAP_MAX_CONCURRENT_REQUESTS` | `10` | parallele SL-Requests |
 | `SAP_TIMEOUT_SECONDS` | `60` | HTTP-Timeout für Service-Layer-Requests |
 | `SAP_IDLE_LOGOUT_SECONDS` | `1500` | Leerlauf, nach dem eine Nutzer-Session automatisch abgemeldet wird |
-| `SAP_LOG_LEVEL` | `INFO` | Level der Konsole bzw. des Dienstprotokolls (`DEBUG`, `INFO`, `WARNING`, `ERROR`). Logdatei und Anmelde-Audit-Datei behalten unabhängig davon `WARNING` und höher. `DEBUG` gilt nur für den Server selbst; Fremdbibliotheken bleiben auf `INFO` — ihr Debug-Trace enthält den SAP-Sitzungscookie. `DEBUG` schreibt jede Service-Layer-Anfrage mit URL auf die Konsole, samt Filterwerten (Geschäftsdaten) — nichts für gemeinsam genutzte Terminals. Ein unbekannter Wert fällt mit einer Warnung auf `INFO` zurück |
+| `SAP_LOG_LEVEL` | `INFO` | Level der Konsole bzw. des Dienstprotokolls (`DEBUG`, `INFO`, `WARNING`, `ERROR`). Unabhängig davon behält die Logdatei `WARNING` und höher, die Audit-Datei `INFO` und höher (auch erfolgreiche Anmeldungen, Schreiboperationen und Bestätigungen). `DEBUG` gilt nur für den Server selbst; Fremdbibliotheken bleiben auf `INFO` — ihr Debug-Trace enthält den SAP-Sitzungscookie. `DEBUG` schreibt jede Service-Layer-Anfrage mit URL auf die Konsole, samt Filterwerten (Geschäftsdaten) — nichts für gemeinsam genutzte Terminals. Ein unbekannter Wert fällt mit einer Warnung auf `INFO` zurück |
 | `SAP_SESSION_MAX_SECONDS` | `28800` | absolute Lebensdauer einer Nutzer-Session (8 h) zusätzlich zum Leerlauf-Logout; danach wird der Assistent aufgefordert, `connect` erneut aufzurufen. `0` = unbegrenzt |
 | `SAP_PHONE_HOME_INTERVAL_SECONDS` | `3600` | Intervall der Lizenz-Phone-Home-Prüfung |
 | `SAP_DB_SERVER_TYPE` | _auto_ | Datenbanktyp übersteuern (`HANA` / `MSSQL`); normalerweise automatisch erkannt — nur bei fehlerhafter Erkennung setzen |
@@ -120,7 +124,7 @@ prüfen, bevor ihr euch darauf verlasst.
 | Variable | Bedeutung |
 |---|---|
 | `SAP_AUTH_MODE` | `basic` (User/Passwort direkt an SL) oder `bearer` (Browser-SSO mit PKCE, Token bei jedem Aufruf — ab FP 2208 mit Tokens des SAP-Authentication-Servers; stellt ein eigener Identity Provider die Tokens selbst aus, siehe Hinweis in sso-keycloak.de.md) |
-| `SAP_DISABLE_INLINE_LOGIN` | Login nur via Dialog/Web-UI, nie als Chat-Argument. **Standard `true`, sobald `SAP_PUBLIC_URL` gesetzt ist** (Netzwerk-Installation); `false` nur lokal oder als bewusstes Opt-in (`doctor` warnt) |
+| `SAP_DISABLE_INLINE_LOGIN` | Login nur via Dialog, Anmeldekarte oder Web-UI, nie als Chat-Argument. **Standard `true`** in jedem Modus; `false` nur als bewusstes Opt-in (`doctor` warnt bei Netzwerk-Installationen) |
 | `SAP_LOGIN_DOMAIN` | Domäne, die beim Login einem Benutzernamen ohne Backslash vorangestellt wird, z. B. macht `CLOUDIAX` aus `c12345` ein `CLOUDIAX\c12345` (gehostetes SAP, bei dem jedes Konto die Domäne trägt). Nur der Name, kein Backslash. Gibt der Benutzer selbst eine Domäne an, bleibt sie, wie getippt. Leer (Standard) = aus |
 | `SAP_WEB_LOGIN_AUTO_CLOSE` | nach erfolgreichem Browser-Login schließt die Seite ihren Tab selbst, der Benutzer ist direkt wieder im Chat (Standard `true`). Gilt für den Anmeldelink aus dem Chat; wo der Browser das verweigert (SSO-Rücksprung, eingebettete Browser, ein Tab mit Verlauf), bleibt die Erfolgsseite mit dem Ticket wie bisher stehen. `false` lässt die Seite immer stehen, z. B. damit ein Passwortmanager das Speichern anbieten kann |
 | `SAP_WEB_THEME` | Aussehen der Browserseiten: `versino` (Standard) oder `cloudiax` (Partner-Design). Ein unbekannter Wert verhindert den Start und nennt die erlaubten. Siehe branding.de.md |
@@ -187,8 +191,8 @@ Phone-Home / automatische Abo-Erneuerung (Normalfall): siehe [lizenz.de.md](lize
   wirklich gewünscht ist. Eine Nur-Lese-Instanz zeigt dem LLM-Client die
   Schreib-Tools gar nicht, der Assistent kann sie also nicht einmal versuchen.
 - `SAP_DISABLE_INLINE_LOGIN=true` stellt sicher, dass SAP-Credentials nie in den
-  LLM-Kontext geraten (Anmeldung nur über Dialog/Web-UI). Bei Netzwerk-Installationen
-  (`SAP_PUBLIC_URL` gesetzt) ist das der Standard.
+  LLM-Kontext geraten (Anmeldung nur über Dialog, Anmeldekarte oder Web-UI). Das
+  ist der Standard.
 - Der Browser-Login ist ab Werk gehärtet: Der Anmelde-Link trägt das Ticket im
   URL-**Fragment** (`…/login#t=…`, nie in Server- oder Proxy-Logs); nach
   `connect(ticket=…)` wird das Ticket ausgemustert und ein frischer Sitzungswert
@@ -207,9 +211,26 @@ Phone-Home / automatische Abo-Erneuerung (Normalfall): siehe [lizenz.de.md](lize
   gilt dem einzelnen `doctor`-Aufruf (der Installer setzt sie nur für diesen
   Kindprozess) — in die `.env` gehört sie nicht.
 - Für Netzwerkbetrieb TLS (Reverse-Proxy) vorschalten.
+- Die mitgelieferte Bibliothek FastMCP fragt beim Start sonst pypi.org nach einer
+  neueren Version. Der Server schaltet diese Prüfung ab: `FASTMCP_CHECK_FOR_UPDATES`
+  gilt als `off`, solange die `.env` nichts anderes sagt (`stable` oder `prerelease`
+  schaltet sie wieder ein). Eine air-gapped Installation macht so keine eigenen
+  Netzaufrufe; Verbindungen gehen nur zu Service Layer, IdP/SLD und, falls
+  eingerichtet, zum Lizenz-Endpoint (Phone-Home).
 
 ## Logging
 
-Warnungen und Fehler landen immer in `%APPDATA%\Versino\sapb1-mcp\sapb1-mcp.log`
-(JSON-Zeilen, 1-MB-Kappe — älteste Einträge werden automatisch entfernt).
-Der Pfad ist fest, damit der Support ihn immer kennt.
+Der Server protokolliert an drei Stellen, jeweils als JSON-Zeilen:
+
+| Wo | Was | Stufe |
+|---|---|---|
+| **stderr** (Konsolenfenster; unter systemd das Journal) | jedes Server-Ereignis | `SAP_LOG_LEVEL` (Standard `INFO`) |
+| `sapb1-mcp.log` | Warnungen und Fehler, einschließlich fehlgeschlagener Anmeldungen und abgelehnter Schreibvorgänge | immer `WARNING` und höher; 1-MB-Kappe |
+| `sapb1-mcp-audit.log` | nur die Audit-Spur: Anmeldungen, ausgeführte und abgelehnte Schreibvorgänge, Schreibbestätigungen — auch die erfolgreichen | immer `INFO` und höher; 8-MB-Kappe |
+
+Erreicht eine Datei ihre Kappe, werden die ältesten Einträge automatisch entfernt.
+Beide Dateien liegen in `%APPDATA%\Versino\sapb1-mcp\` (Linux:
+`~/.config/Versino/sapb1-mcp/`); beim Windows-Dienst in
+`<Installationsordner>\logs\Versino\sapb1-mcp\`. Der Pfad ist fest, damit der
+Support ihn immer kennt. Der Windows-Dienst behält stderr nicht, dort sind die
+beiden Dateien die einzige Aufzeichnung.

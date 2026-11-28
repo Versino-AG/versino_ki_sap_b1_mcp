@@ -1,10 +1,29 @@
-<!-- translation-of: neuigkeiten.md@f2976cdefbaf -->
+<!-- translation-of: neuigkeiten.md@effae30d0318 -->
 # Novinky
 
 > 🌐 [English](neuigkeiten.md) · [Deutsch](neuigkeiten.de.md) · **Česky**
 
 Nejdůležitější změny v každé verzi, jednoduše. Běžící verzi ukáže
 `sapb1-mcp --version` a asistent ji zná také (zeptejte se *„Jaká verze běží?"*).
+
+## 3.11.0 — 2026-11-26
+
+- **Heslo už do chatu nepatří.** Uživatele a heslo už ve výchozím stavu nelze
+  zadat do chatu. Přihlaste se přes dialog chatovacího klienta, přihlašovací
+  kartu v chatu nebo přihlašovací odkaz v prohlížeči; tyto cesty fungují jako
+  obvykle. Správci mohou starý způsob znovu zapnout pomocí
+  `SAP_DISABLE_INLINE_LOGIN=false`; nedoporučujeme to
+  → [konfiguration.cs.md](konfiguration.cs.md).
+- **Ověřování self-signed certifikátů místo jeho vypnutí.** Uveďte soubor CA
+  (PEM) svého Service Layer jako `SAP_CA_BUNDLE`; řízený instalátor se na něj
+  ptá na vlastní stránce. Ověřování certifikátu zůstane zapnuté
+  → [installer.cs.md](installer.cs.md).
+- **Úplnější auditní soubor.** `sapb1-mcp-audit.log` nyní zaznamenává i úspěšná
+  přihlášení a provedené změny, nejen neúspěchy.
+- **Vypršelé relace se zavřou samy**, i když je už nikdo nepoužívá; heslo
+  nezůstává v paměti.
+- **Žádná kontrola aktualizací při startu.** Server se při startu už neptá
+  internetu na novější verzi.
 
 ## 3.10.3 — 2026-11-28
 

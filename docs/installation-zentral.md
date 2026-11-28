@@ -121,8 +121,8 @@ SAP_PUBLIC_URL=https://mcp.customer.internal:8000
 # SAP_TLS_CIPHERS=...                     # pin an OpenSSL cipher string (TLS 1.2 only)
 # SAP_TLS_CLIENT_CA_FILE=/etc/ssl/ca.pem # requires client certificates (mTLS)
 ```
-Without these variables it stays HTTP. Clearly separate from
-`SAP_ALLOW_SELF_SIGNED_CERT` (which applies **outbound** to SAP/Keycloak). The
+Without these variables it stays HTTP. Clearly separate from `SAP_CA_BUNDLE`
+and `SAP_ALLOW_SELF_SIGNED_CERT` (which apply **outbound** to SAP/Keycloak). The
 server builds the TLS context hardened: enforced minimum version, server cipher
 preference, compression/renegotiation off; optionally pinned ciphers and
 **mTLS** (client-certificate requirement via `SAP_TLS_CLIENT_CA_FILE`). An
@@ -241,7 +241,7 @@ Node.js/bridge** needed.
   "mcpServers": {
     "sapb1-mcp": {
       "command": "npx",
-      "args": ["mcp-remote", "https://mcp.customer.internal/mcp"]
+      "args": ["mcp-remote@0.16.6", "https://mcp.customer.internal/mcp"]
     }
   }
 }

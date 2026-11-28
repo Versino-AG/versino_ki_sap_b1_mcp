@@ -1,4 +1,4 @@
-<!-- translation-of: installer.md@b35cc94027fb -->
+<!-- translation-of: installer.md@48f1bf6ff795 -->
 
 # Řízená instalace (Windows, doporučeno)
 
@@ -55,19 +55,27 @@ Spustit setup a postupovat podle asistenta. Ten se postupně zeptá na:
    složky a **okamžitě offline** ho ověří (podpis + platnost proti vestavěnému klíči).
    Pokud je neplatný nebo prošlý, nejde pokračovat dál. Enrollment token (pro obnovu)
    je v něm obsažený — nic dalšího se ručně nezadává.
-4. **Připojení Service Layeru** — zadat vaši SL URL (`https://<host>:50000/b1s/v2/`).
+4. **Certifikát Service Layeru** (doporučeno, pokud je certifikát self-signed nebo
+   vydaný vlastní CA) — vybrat certifikát CA jako soubor PEM. Instalátor ověří, že je
+   čitelný a obsahuje blok `BEGIN CERTIFICATE`, použije ho pro následující kontroly a
+   zapíše ho jako `SAP_CA_BUNDLE` do `.env`; ověřování certifikátu zůstane zapnuté.
+   U certifikátu veřejné CA pole ponechte prázdné. Cesta smí obsahovat jen prosté
+   znaky ASCII (bez diakritiky).
+5. **Připojení Service Layeru** — zadat vaši SL URL (`https://<host>:50000/b1s/v2/`).
    Instalátor ověří **dostupnost** serveru. Pokud Service Layer (jak je obvyklé)
    vyžaduje přihlášení, počítá se to **jako dostupný** — hlásí se jen skutečná
    nedostupnost (chybná adresa, síť/firewall, problém s certifikátem).
-5. **CompanyDB** — vybíratelné databáze (oddělené čárkou). Volitelně zde můžete zadat
+6. **CompanyDB** — vybíratelné databáze (oddělené čárkou). Volitelně zde můžete zadat
    **testovací přihlášení** (uživatel/heslo); instalátor jím ověří název DB a přístup.
    Tyto testovací přihlašovací údaje se **neukládají**.
-6. **Dostupnost** — port (výchozí `8000`) a volitelně veřejná URL. Lokálně stačí port;
+7. **Dostupnost** — port (výchozí `8000`) a volitelně veřejná URL. Lokálně stačí port;
    v síťovém provozu veřejná HTTPS URL (reverse-proxy, viz
    [installation-zentral.cs.md](installation-zentral.cs.md)).
-7. **Volby**:
+8. **Volby**:
    - **Povolit zápis** (`READ_WRITE` místo jen čtení)
-   - **Akceptovat self-signed SL certifikát**
+   - **Akceptovat self-signed SL certifikát bez ověření** — jen jako nouzové řešení pro
+     testovací systémy; lépe soubor CA z kroku 4. Pokud byl soubor CA vybrán, má
+     přednost a tento přepínač se nepoužije.
    - **Nastavit jako Windows službu** — server pak běží automaticky (i bez
      přihlášeného uživatele)
    - **Automaticky zapsat konfiguraci Claude Desktop** (ve výchozím stavu zapnuto)

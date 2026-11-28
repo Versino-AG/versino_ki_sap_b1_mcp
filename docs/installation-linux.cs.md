@@ -1,4 +1,4 @@
-<!-- translation-of: installation-linux.md@825665be4899 -->
+<!-- translation-of: installation-linux.md@a5abfe05d76e -->
 
 # Provoz SAP-B1-MCP na Linuxu (manuálně)
 
@@ -40,8 +40,11 @@ SAP_AUTH_MODE=basic
 # Přístupový režim: READ_ONLY nebo READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Jen při self-signed SL certifikátu
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Jen při self-signed SL certifikátu nebo vlastní CA: její certifikát CA
+# (PEM); ověřování certifikátu zůstane zapnuté
+# SAP_CA_BUNDLE=/opt/sapb1-mcp/sap-ca.pem
+# Nouzové řešení jen pro testovací systémy, vypíná ověřování:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Veřejná adresa této instance — potřebná pro browser-login (jinak "connect"
 # nevrátí login link). Lokálně: http://127.0.0.1:8000 (port musí sedět se
@@ -94,7 +97,7 @@ sudo systemctl enable --now sapb1-mcp
 ## 5. Připojení k LLM klientům
 - **Klienti podporující streamable HTTP** (Claude Desktop Custom Connector, Cline,
   Continue, Cursor …): míří na `http://<host>:8000/mcp`.
-- **Jen-stdio klienti:** bridge `npx mcp-remote http://<host>:8000/mcp` (vyžaduje Node.js).
+- **Jen-stdio klienti:** bridge `npx mcp-remote@0.16.6 http://<host>:8000/mcp` (vyžaduje Node.js).
 
 Kroky pro připojení Claude Desktop jsou shodné s Windows —
 viz [installation-windows.cs.md](installation-windows.cs.md), oddíl 4.

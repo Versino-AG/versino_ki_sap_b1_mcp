@@ -1,4 +1,4 @@
-<!-- translation-of: sso-keycloak.md@300fb6dda9a4 -->
+<!-- translation-of: sso-keycloak.md@2104f3b78d16 -->
 # SSO-Anbindung über Keycloak (OIDC) — Einrichtungsanleitung
 
 > 🌐 [English](sso-keycloak.md) · **Deutsch** · [Česky](sso-keycloak.cs.md)
@@ -170,8 +170,9 @@ SAP_SLD_URL=https://<sap-host>:40000
 SAP_IDP_CLIENT_ID=<Client-ID aus dem Extension Single Sign-On Manager>
 SAP_IDP_CLIENT_SECRET=<Client-Secret>
 
-# falls Authentication Server und/oder Service Layer selbstsigniert sind
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# falls Authentication Server und/oder Service Layer selbstsigniert sind: die
+# CA-Datei (PEM), die sie signiert hat; die Zertifikatsprüfung bleibt an
+# SAP_CA_BUNDLE=/opt/sapb1-mcp/sap-ca.pem
 ```
 
 ### Alternative: Endpunkte selbst angeben
@@ -206,9 +207,10 @@ Hinweise:
 - `SAP_PUBLIC_URL` ist bei `bearer` **Pflicht**. Lokal ist auch
   `http://127.0.0.1:8000` zulässig (Loopback) — dann `…/callback` mit genau
   dieser Adresse am Client hinterlegen.
-- `SAP_ALLOW_SELF_SIGNED_CERT` gilt **gemeinsam** für Service Layer und Keycloak
-  und ist als **Übergangslösung** gedacht — mittelfristig ein gültiges Zertifikat
-  einrichten und den Wert auf `false` setzen.
+- Für selbstsignierte Zertifikate `SAP_CA_BUNDLE` (die CA-Datei, PEM) nutzen: es
+  gilt für Service Layer, Keycloak und SLD und lässt die Prüfung an.
+  `SAP_ALLOW_SELF_SIGNED_CERT=true` schaltet die Prüfung für alle ab und ist nur
+  eine Notlösung für Testsysteme.
 - Für **Variante B** gilt ein eigener Block — siehe unten.
 
 ### Variante B: eigener Identity Provider (Principal Propagation)
@@ -322,7 +324,7 @@ dem Server (Remotedesktop) durchführen.
 | `invalid_scope` | angeforderter Scope ist dem Client nicht zugewiesen → `SAP_IDP_SCOPE` auf `openid` zurücksetzen oder den Scope am Client zuweisen |
 | Realm-/404-Fehler | falsche `SAP_IDP_TOKEN_URL` (Host/Port/Realm prüfen) — oder einfach `SAP_SLD_URL` nutzen |
 | „authorize_url nicht ableitbar" beim Start | Token-URL ist kein Keycloak-Pfad (z. B. Entra ID/Okta) → `SAP_IDP_AUTHORIZE_URL` explizit setzen |
-| Zertifikatsfehler | selbstsigniert → vorübergehend `SAP_ALLOW_SELF_SIGNED_CERT=true` |
+| Zertifikatsfehler | selbstsigniert → `SAP_CA_BUNDLE=<CA-Datei (PEM)>`; nur auf einem Testsystem `SAP_ALLOW_SELF_SIGNED_CERT=true` |
 | Login klappt, Zugriff aber 401 | Token wird vom Service Layer abgelehnt: Feature Package prüfen (Variante A ab FP 2208) bzw. die Client-Registrierung im Extension Single Sign-On Manager. **Ab FP 2602** prüft der Service Layer zusätzlich den `audience`-Claim (siehe Hinweis unter der Tabelle) |
 | Login klappt, Zugriff wird aber abgewiesen (401/403) | Benutzer ist nicht (oder auf eine andere Company-DB) gebunden → SLD *Users* prüfen (der Leitfaden nennt für den nicht authentifizierten Fall 401, Kap. 6.8.2) |
 | „Keine SLD-Company-Bindung gefunden" | Benutzerbindung fehlt, oder Port 40000 ist vom MCP-Server nicht erreichbar |

@@ -23,10 +23,15 @@ whether the server is healthy.
 Two size-capped files under `%APPDATA%\Versino\sapb1-mcp\` (on Linux
 `~/.config/Versino/sapb1-mcp/`):
 - `sapb1-mcp.log` — warnings and errors of the running server.
-- `sapb1-mcp-audit.log` — the sign-in trail (who, from where, when, success or
-  failure). Kept separately and with a larger budget so a flood of ordinary
+- `sapb1-mcp-audit.log` — the audit trail: every sign-in (who, from where, when,
+  success or failure), every write executed or refused, and every write
+  confirmation. Kept separately and with a larger budget so a flood of ordinary
   warnings cannot prune away the evidence a support case or an incident review
   needs — and the other way round.
+
+Everything else (for instance ordinary `INFO` events) goes to stderr only, at
+`SAP_LOG_LEVEL`: the console window, or the journal under systemd. The Windows
+service does not keep stderr. Overview: [konfiguration.md](konfiguration.md#logging).
 
 **Running as a Windows service** the files live under the installation instead:
 `<installation folder>\logs\Versino\sapb1-mcp\`. The service runs as
@@ -82,7 +87,8 @@ If the binary is not signed yet, Windows may show a false positive.
 
 ## Connection to SAP fails
 - `SAP_BASE_URL` correct? (`https://<host>:50000/b1s/v2/`)
-- self-signed SL certificate → `SAP_ALLOW_SELF_SIGNED_CERT=true`.
+- self-signed SL certificate → `SAP_CA_BUNDLE=<CA file (PEM)>`; only for a
+  test `SAP_ALLOW_SELF_SIGNED_CERT=true` (verification off).
 - right `SAP_AUTH_MODE` (`basic` vs. `bearer`)?
 - is the chosen CompanyDB listed in `SAP_DATABASES`?
 

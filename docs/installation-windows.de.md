@@ -1,4 +1,4 @@
-<!-- translation-of: installation-windows.md@329da3256497 -->
+<!-- translation-of: installation-windows.md@5de94646b941 -->
 # SAP-B1-MCP an Claude Desktop & andere LLMs anbinden (Windows, manuell)
 
 > 🌐 [English](installation-windows.md) · **Deutsch** · [Česky](installation-windows.cs.md)
@@ -44,8 +44,11 @@ SAP_AUTH_MODE=basic
 # Zugriffsmodus: READ_ONLY oder READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Nur bei selbstsigniertem SL-Zertifikat
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Nur bei selbstsigniertem SL-Zertifikat oder eigener CA: deren CA-Zertifikat
+# (PEM); die Zertifikatsprüfung bleibt eingeschaltet
+# SAP_CA_BUNDLE=C:\sapb1-mcp\sap-ca.pem
+# Notlösung nur für Testsysteme, schaltet die Prüfung ab:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Öffentliche Adresse dieser Instanz — nötig für den Browser-Login in Claude
 # Desktop (sonst liefert "connect" keinen Login-Link). Lokal/gleiche Maschine:
@@ -90,7 +93,7 @@ benötigt Node.js): `%APPDATA%\Claude\claude_desktop_config.json`:
   "mcpServers": {
     "sapb1-mcp": {
       "command": "npx",
-      "args": ["mcp-remote", "http://127.0.0.1:8000/mcp"]
+      "args": ["mcp-remote@0.16.6", "http://127.0.0.1:8000/mcp"]
     }
   }
 }
@@ -99,7 +102,7 @@ Danach Claude Desktop neu starten.
 
 ## 5. Andere MCP-Clients (Cline, Continue, Cursor, eigene Agents …)
 - **Streamable-HTTP-fähige Clients:** direkt auf `http://<host>:8000/mcp` zeigen.
-- **Nur-stdio-Clients:** dieselbe `mcp-remote`-Bridge wie oben (`npx mcp-remote <url>`).
+- **Nur-stdio-Clients:** dieselbe `mcp-remote`-Bridge wie oben (`npx mcp-remote@0.16.6 <url>`).
 
 ## 6. Erste Nutzung
 Im Client das Tool **`connect`** aufrufen. Der Server fordert die SAP-Anmeldung an

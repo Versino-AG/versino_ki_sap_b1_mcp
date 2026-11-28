@@ -23,8 +23,11 @@ SAP_AUTH_MODE=basic
 # Access mode: READ_ONLY or READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Only with a self-signed SL certificate
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Only with a self-signed or internal-CA SL certificate: its CA certificate
+# (PEM); certificate verification stays on
+# SAP_CA_BUNDLE=C:\sapb1-mcp\sap-ca.pem
+# Fallback for test systems only, switches verification off:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Public address of this instance — needed for the browser login (Claude Desktop).
 # Local: http://127.0.0.1:8000 (port must match the server start); on the network
@@ -43,12 +46,13 @@ SAP_PUBLIC_URL=http://127.0.0.1:8000
 | `SAP_BASE_URL` | – | Service Layer URL, e.g. `https://host:50000/b1s/v2/` |
 | `SAP_DATABASES` | – | selectable CompanyDBs (comma list) |
 | `SAP_OPERATION_MODE` | `READ_ONLY` | `READ_ONLY` or `READ_WRITE`. In `READ_ONLY` the write tools (`sap_create`, `sap_update`, `sap_delete`, `sap_action`) are **not offered at all**; `sap_attachment` stays for `info`/`download` and refuses uploads, and `sap_deploy_queries` keeps its dry run (only the real rollout is refused). Restart the server after changing the mode (the LLM client re-reads the tool list on reconnect). Which tools exist also depends on the license edition → [lizenz.md](lizenz.md) |
-| `SAP_ALLOW_SELF_SIGNED_CERT` | `false` | allow a self-signed SL certificate |
+| `SAP_ALLOW_SELF_SIGNED_CERT` | `false` | accept a self-signed SL/IdP certificate **unverified** (verification off, `doctor` warns). Better: `SAP_CA_BUNDLE` |
+| `SAP_CA_BUNDLE` | – | CA file (PEM) that signed the SL/IdP/SLD certificates. Verification stays on and trusts this CA in addition to the system CAs. A missing or unreadable file stops the start |
 | `SAP_MAX_PAGE_SIZE` | `200` | max. rows per page |
 | `SAP_MAX_CONCURRENT_REQUESTS` | `10` | parallel SL requests |
 | `SAP_TIMEOUT_SECONDS` | `60` | HTTP timeout for Service Layer requests |
 | `SAP_IDLE_LOGOUT_SECONDS` | `1500` | idle time after which a user session is signed out automatically |
-| `SAP_LOG_LEVEL` | `INFO` | level of the console / service log (`DEBUG`, `INFO`, `WARNING`, `ERROR`). The log file and the sign-in audit file keep `WARNING` and above regardless. `DEBUG` applies to the server itself only; third-party libraries stay at `INFO` — their debug trace contains the SAP session cookie. `DEBUG` prints every Service Layer request URL to the console, including filter values (business data) — not for shared terminals. An unknown value falls back to `INFO` with a warning |
+| `SAP_LOG_LEVEL` | `INFO` | level of the console / service log (`DEBUG`, `INFO`, `WARNING`, `ERROR`). Regardless of it, the log file keeps `WARNING` and above, the audit file `INFO` and above (successful sign-ins, writes and confirmations included). `DEBUG` applies to the server itself only; third-party libraries stay at `INFO` — their debug trace contains the SAP session cookie. `DEBUG` prints every Service Layer request URL to the console, including filter values (business data) — not for shared terminals. An unknown value falls back to `INFO` with a warning |
 | `SAP_SESSION_MAX_SECONDS` | `28800` | absolute lifetime of a user session (8 h) on top of the idle logout; afterwards the assistant is told to run `connect` again. `0` = unlimited |
 | `SAP_PHONE_HOME_INTERVAL_SECONDS` | `3600` | interval of the license phone-home check |
 | `SAP_DB_SERVER_TYPE` | _auto_ | override the database type (`HANA` / `MSSQL`); normally detected automatically — set only if detection is wrong |
@@ -115,7 +119,7 @@ check a copied report once with a question in the chat before relying on it.
 | Variable | Meaning |
 |---|---|
 | `SAP_AUTH_MODE` | `basic` (user/password straight to the SL) or `bearer` (browser SSO with PKCE, token on every call — from FP 2208 with tokens of the SAP Authentication Server; if your own identity provider issues the tokens itself, see the note in sso-keycloak.md) |
-| `SAP_DISABLE_INLINE_LOGIN` | login only via dialog/web UI, never as a chat argument. **Default `true` as soon as `SAP_PUBLIC_URL` is set** (network install); `false` only locally or as an explicit opt-in (`doctor` warns) |
+| `SAP_DISABLE_INLINE_LOGIN` | login only via dialog, sign-in card or web UI, never as a chat argument. **Default `true`** in every mode; `false` only as an explicit opt-in (`doctor` warns on network installs) |
 | `SAP_LOGIN_DOMAIN` | domain prepended to a user name typed without a backslash at login, e.g. `CLOUDIAX` turns `c12345` into `CLOUDIAX\c12345` (hosted SAP, where every account carries the domain). Just the name, no backslash. A user who types a domain themselves is left as typed. Empty (default) = off |
 | `SAP_WEB_LOGIN_AUTO_CLOSE` | after a successful browser login the page closes its own tab, so the user is straight back in the chat (default `true`). Works for the login link from the chat; where the browser refuses (SSO return, embedded browsers, a tab with history) the success page with the ticket stays as before. `false` keeps the page in every case, e.g. so a password manager can offer to save |
 | `SAP_WEB_THEME` | look of the browser pages: `versino` (default) or `cloudiax` (partner design). An unknown value stops the start and lists the allowed ones. See branding.md |
@@ -183,8 +187,8 @@ Phone-home / automatic subscription renewal (the normal case): see
   access is really wanted. A read-only instance does not even show the write
   tools to the LLM client, so the assistant cannot try them.
 - `SAP_DISABLE_INLINE_LOGIN=true` makes sure SAP credentials never enter the
-  LLM context (sign-in only via dialog/web UI). It is the default on network
-  installs (`SAP_PUBLIC_URL` set).
+  LLM context (sign-in only via dialog, sign-in card or web UI). It is the
+  default.
 - The browser login is hardened out of the box: the sign-in link carries the
   ticket in the URL **fragment** (`…/login#t=…`, never in server or proxy logs);
   after `connect(ticket=…)` the ticket is retired and a fresh session value is
@@ -203,9 +207,25 @@ Phone-home / automatic subscription renewal (the normal case): see
   `doctor` call (the installer sets it for that child process only) — it does not
   belong in the `.env`.
 - For network operation put TLS in front (native or reverse proxy).
+- The bundled FastMCP library would otherwise ask pypi.org for a newer version at
+  start. The server switches that check off: `FASTMCP_CHECK_FOR_UPDATES` counts as
+  `off` unless the `.env` says otherwise (`stable` or `prerelease` switches it back
+  on). An air-gapped install thus makes no network calls of its own; connections
+  go only to the Service Layer, IdP/SLD and, where set up, the license endpoint
+  (phone-home).
 
 ## Logging
 
-Warnings and errors always land in `%APPDATA%\Versino\sapb1-mcp\sapb1-mcp.log`
-(JSON lines, 1 MB cap — the oldest entries are pruned automatically).
-The path is fixed so support always knows where to look.
+The server logs to three places, all as JSON lines:
+
+| Where | What | Level |
+|---|---|---|
+| **stderr** (console window; the journal under systemd) | every server event | `SAP_LOG_LEVEL` (default `INFO`) |
+| `sapb1-mcp.log` | warnings and errors, failed sign-ins and refused writes included | always `WARNING` and above; 1 MB cap |
+| `sapb1-mcp-audit.log` | the audit trail only: sign-ins, executed and refused writes, write confirmations — successful ones included | always `INFO` and above; 8 MB cap |
+
+When a file reaches its cap the oldest entries are pruned automatically. Both
+files live in `%APPDATA%\Versino\sapb1-mcp\` (Linux: `~/.config/Versino/sapb1-mcp/`);
+under the Windows service in `<installation folder>\logs\Versino\sapb1-mcp\`. The
+path is fixed so support always knows where to look. The Windows service does
+not keep stderr, so there the two files are the only record.

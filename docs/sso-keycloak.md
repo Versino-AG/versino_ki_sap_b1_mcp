@@ -166,8 +166,9 @@ SAP_SLD_URL=https://<sap-host>:40000
 SAP_IDP_CLIENT_ID=<client id from the Extension Single Sign-On Manager>
 SAP_IDP_CLIENT_SECRET=<client secret>
 
-# if Authentication Server and/or Service Layer are self-signed
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# if Authentication Server and/or Service Layer are self-signed: the CA file
+# (PEM) that signed them; certificate verification stays on
+# SAP_CA_BUNDLE=/opt/sapb1-mcp/sap-ca.pem
 ```
 
 ### Alternative: specify the endpoints yourself
@@ -202,9 +203,10 @@ Notes:
 - `SAP_PUBLIC_URL` is **required** with `bearer`. Locally
   `http://127.0.0.1:8000` is also allowed (loopback) — then register
   `…/callback` with exactly that address on the client.
-- `SAP_ALLOW_SELF_SIGNED_CERT` applies **jointly** to Service Layer and Keycloak
-  and is meant as a **transitional solution** — set up a valid certificate in
-  the medium term and set the value back to `false`.
+- For self-signed certificates use `SAP_CA_BUNDLE` (the CA file, PEM): it
+  applies to Service Layer, Keycloak and SLD and keeps verification on.
+  `SAP_ALLOW_SELF_SIGNED_CERT=true` switches verification off for all of them
+  and is a fallback for test systems only.
 - For **variant B** a dedicated block applies — see below.
 
 ### Variant B: your own identity provider (principal propagation)
@@ -320,7 +322,7 @@ client and run the browser test directly on the server (remote desktop).
 | `invalid_scope` | the requested scope is not assigned to the client → reset `SAP_IDP_SCOPE` to `openid` or assign the scope on the client |
 | Realm/404 error | wrong `SAP_IDP_TOKEN_URL` (check host/port/realm) — or simply use `SAP_SLD_URL` |
 | "authorize_url not derivable" at startup | the token URL is not a Keycloak path (e.g. Entra ID/Okta) → set `SAP_IDP_AUTHORIZE_URL` explicitly |
-| Certificate error | self-signed → temporarily `SAP_ALLOW_SELF_SIGNED_CERT=true` |
+| Certificate error | self-signed → `SAP_CA_BUNDLE=<CA file (PEM)>`; only on a test system `SAP_ALLOW_SELF_SIGNED_CERT=true` |
 | Login works but access gets 401 | the Service Layer rejects the token: check the feature package (variant A from FP 2208) and the client registration in the Extension Single Sign-On Manager. **From FP 2602** the Service Layer additionally validates the `audience` claim (see note below the table) |
 | Login works but access is refused (401/403) | the user is not bound (or bound to a different company DB) → check SLD *Users* (the guide names 401 for the unauthenticated case, ch. 6.8.2) |
 | "No SLD company binding found" | the user binding is missing, or port 40000 is unreachable from the MCP server |

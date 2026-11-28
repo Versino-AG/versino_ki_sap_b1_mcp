@@ -39,8 +39,11 @@ SAP_AUTH_MODE=basic
 # Access mode: READ_ONLY or READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Only with a self-signed SL certificate
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Only with a self-signed or internal-CA SL certificate: its CA certificate
+# (PEM); certificate verification stays on
+# SAP_CA_BUNDLE=/opt/sapb1-mcp/sap-ca.pem
+# Fallback for test systems only, switches verification off:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Public address of this instance — needed for the browser login (otherwise
 # "connect" returns no sign-in link). Local: http://127.0.0.1:8000 (port must
@@ -95,7 +98,7 @@ sudo systemctl enable --now sapb1-mcp
 ## 5. Connecting LLM clients
 - **Streamable-HTTP-capable clients** (Claude Desktop custom connector, Cline,
   Continue, Cursor …): point at `http://<host>:8000/mcp`.
-- **stdio-only clients:** bridge `npx mcp-remote http://<host>:8000/mcp`
+- **stdio-only clients:** bridge `npx mcp-remote@0.16.6 http://<host>:8000/mcp`
   (requires Node.js).
 
 The Claude Desktop steps are identical to Windows —

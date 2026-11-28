@@ -1,4 +1,4 @@
-<!-- translation-of: troubleshooting.md@0030157a50c9 -->
+<!-- translation-of: troubleshooting.md@ec76913725f3 -->
 
 # Řešení problémů
 
@@ -24,9 +24,14 @@ health check: říká, která verze je nainstalovaná, ne zda je server v pořá
 Dva soubory s omezenou velikostí v `%APPDATA%\Versino\sapb1-mcp\` (na Linuxu
 `~/.config/Versino/sapb1-mcp/`):
 - `sapb1-mcp.log` — varování a chyby běžícího serveru.
-- `sapb1-mcp-audit.log` — stopa přihlášení (kdo, odkud, kdy, úspěch či ne).
+- `sapb1-mcp-audit.log` — auditní stopa: každé přihlášení (kdo, odkud, kdy,
+  úspěch či ne), každý provedený nebo odmítnutý zápis a každé potvrzení zápisu.
   Vedena zvlášť a s větším rozpočtem, aby záplava běžných varování nevytlačila
   doklady, které potřebuje podpora nebo analýza incidentu — a naopak.
+
+Vše ostatní (např. běžné události `INFO`) jde jen na stderr, podle
+`SAP_LOG_LEVEL`: do okna konzole, nebo pod systemd do žurnálu. Služba Windows
+stderr neuchovává. Přehled: [konfiguration.cs.md](konfiguration.cs.md#logování).
 
 **Jako služba Windows** leží soubory místo toho pod instalací:
 `<složka instalace>\logs\Versino\sapb1-mcp\`. Služba běží jako LocalSystem,
@@ -80,7 +85,8 @@ Pokud binárka ještě není podepsaná, může Windows zobrazit falešný popla
 
 ## Připojení k SAP selhává
 - Je `SAP_BASE_URL` správně? (`https://<host>:50000/b1s/v2/`)
-- self-signed SL certifikát → `SAP_ALLOW_SELF_SIGNED_CERT=true`.
+- self-signed SL certifikát → `SAP_CA_BUNDLE=<soubor CA (PEM)>`; jen pro test
+  `SAP_ALLOW_SELF_SIGNED_CERT=true` (ověřování vypnuté).
 - správný `SAP_AUTH_MODE` (`basic` vs. `bearer`)?
 - je zvolená CompanyDB obsažená v `SAP_DATABASES`?
 

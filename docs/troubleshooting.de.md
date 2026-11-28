@@ -1,4 +1,4 @@
-<!-- translation-of: troubleshooting.md@0030157a50c9 -->
+<!-- translation-of: troubleshooting.md@ec76913725f3 -->
 # Troubleshooting
 
 > 🌐 [English](troubleshooting.md) · **Deutsch** · [Česky](troubleshooting.cs.md)
@@ -24,10 +24,15 @@ der Server gesund ist.
 Zwei größenbegrenzte Dateien unter `%APPDATA%\Versino\sapb1-mcp\` (unter Linux
 `~/.config/Versino/sapb1-mcp/`):
 - `sapb1-mcp.log` — Warnungen und Fehler des laufenden Servers.
-- `sapb1-mcp-audit.log` — die Anmeldespur (wer, von wo, wann, erfolgreich oder
-  nicht). Getrennt und mit größerem Budget, damit eine Flut gewöhnlicher
+- `sapb1-mcp-audit.log` — die Audit-Spur: jede Anmeldung (wer, von wo, wann,
+  erfolgreich oder nicht), jede ausgeführte oder abgewiesene Schreiboperation und
+  jede Schreibbestätigung. Getrennt und mit größerem Budget, damit eine Flut gewöhnlicher
   Warnungen nicht die Belege verdrängt, die ein Supportfall oder eine
   Vorfallsanalyse braucht — und umgekehrt.
+
+Alles andere (etwa gewöhnliche `INFO`-Ereignisse) geht nur nach stderr, gemäß
+`SAP_LOG_LEVEL`: ins Konsolenfenster oder unter systemd ins Journal. Der
+Windows-Dienst behält stderr nicht. Überblick: [konfiguration.de.md](konfiguration.de.md#logging).
 
 **Als Windows-Dienst** liegen die Dateien stattdessen unter der Installation:
 `<Installationsordner>\logs\Versino\sapb1-mcp\`. Der Dienst läuft als
@@ -85,7 +90,8 @@ Ist das Binary noch nicht signiert, kann Windows einen Fehlalarm zeigen.
 
 ## Verbindung zu SAP schlägt fehl
 - `SAP_BASE_URL` korrekt? (`https://<host>:50000/b1s/v2/`)
-- selbstsigniertes SL-Zertifikat → `SAP_ALLOW_SELF_SIGNED_CERT=true`.
+- selbstsigniertes SL-Zertifikat → `SAP_CA_BUNDLE=<CA-Datei (PEM)>`; nur für einen
+  Test `SAP_ALLOW_SELF_SIGNED_CERT=true` (Prüfung aus).
 - richtiger `SAP_AUTH_MODE` (`basic` vs. `bearer`)?
 - gewählte CompanyDB in `SAP_DATABASES` enthalten?
 

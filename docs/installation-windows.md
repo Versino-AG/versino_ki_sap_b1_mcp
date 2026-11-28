@@ -45,8 +45,11 @@ SAP_AUTH_MODE=basic
 # Access mode: READ_ONLY or READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Only with a self-signed SL certificate
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Only with a self-signed or internal-CA SL certificate: its CA certificate
+# (PEM); certificate verification stays on
+# SAP_CA_BUNDLE=C:\sapb1-mcp\sap-ca.pem
+# Fallback for test systems only, switches verification off:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Public address of this instance — needed for the browser login in Claude
 # Desktop (otherwise "connect" returns no sign-in link). Local/same machine:
@@ -93,7 +96,7 @@ requires Node.js): `%APPDATA%\Claude\claude_desktop_config.json`:
   "mcpServers": {
     "sapb1-mcp": {
       "command": "npx",
-      "args": ["mcp-remote", "http://127.0.0.1:8000/mcp"]
+      "args": ["mcp-remote@0.16.6", "http://127.0.0.1:8000/mcp"]
     }
   }
 }
@@ -102,7 +105,7 @@ Then restart Claude Desktop.
 
 ## 5. Other MCP clients (Cline, Continue, Cursor, custom agents …)
 - **Streamable-HTTP-capable clients:** point directly at `http://<host>:8000/mcp`.
-- **stdio-only clients:** the same `mcp-remote` bridge as above (`npx mcp-remote <url>`).
+- **stdio-only clients:** the same `mcp-remote` bridge as above (`npx mcp-remote@0.16.6 <url>`).
 
 ## 6. First use
 Call the **`connect`** tool in the client. The server requests the SAP sign-in

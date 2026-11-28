@@ -1,4 +1,4 @@
-<!-- translation-of: neuigkeiten.md@f2976cdefbaf -->
+<!-- translation-of: neuigkeiten.md@effae30d0318 -->
 # Neuigkeiten
 
 > 🌐 [English](neuigkeiten.md) · **Deutsch** · [Česky](neuigkeiten.cs.md)
@@ -6,6 +6,26 @@
 Die wichtigsten Änderungen je Version, in einfachen Worten. Die laufende Version
 zeigt `sapb1-mcp --version`, und der Assistent kennt sie auch (fragt *„Welche
 Version läuft?"*).
+
+## 3.11.0 — 2026-11-26
+
+- **Das Passwort gehört nicht mehr in den Chat.** Benutzer und Passwort lassen
+  sich standardmäßig nicht mehr im Chat eintippen. Sie melden sich über den
+  Dialog Ihres Chat-Clients, die Anmeldekarte im Chat oder den Anmelde-Link im
+  Browser an; diese Wege funktionieren wie gewohnt. Administratoren können den
+  alten Weg mit `SAP_DISABLE_INLINE_LOGIN=false` wieder einschalten; wir
+  empfehlen das nicht → [konfiguration.de.md](konfiguration.de.md).
+- **Selbstsignierte Zertifikate prüfen statt die Prüfung abzuschalten.** Tragen
+  Sie die CA-Datei (PEM) Ihres Service Layer als `SAP_CA_BUNDLE` ein; der
+  geführte Installer fragt auf einer eigenen Seite danach. Die
+  Zertifikatsprüfung bleibt an → [installer.de.md](installer.de.md).
+- **Vollständigere Audit-Datei.** `sapb1-mcp-audit.log` hält jetzt auch
+  erfolgreiche Anmeldungen und ausgeführte Änderungen fest, nicht nur
+  Fehlschläge.
+- **Abgelaufene Sitzungen schließen sich selbst**, auch wenn niemand sie mehr
+  nutzt; das Passwort bleibt nicht im Arbeitsspeicher.
+- **Keine Update-Abfrage beim Start.** Der Server fragt beim Start nicht mehr im
+  Internet nach einer neueren Version.
 
 ## 3.10.3 — 2026-11-28
 

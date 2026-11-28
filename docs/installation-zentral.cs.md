@@ -1,4 +1,4 @@
-<!-- translation-of: installation-zentral.md@3eb61e7353a8 -->
+<!-- translation-of: installation-zentral.md@389a83b94b56 -->
 
 # SAP-B1-MCP centrální provoz (jedna instance pro všechna pracoviště)
 
@@ -118,8 +118,8 @@ SAP_PUBLIC_URL=https://mcp.zakaznik.intern:8000
 # SAP_TLS_CIPHERS=...                     # pevný OpenSSL cipher string (jen TLS 1.2)
 # SAP_TLS_CLIENT_CA_FILE=/etc/ssl/ca.pem # vynutí klientské certifikáty (mTLS)
 ```
-Bez těchto proměnných zůstává HTTP. Jasně odděleno od
-`SAP_ALLOW_SELF_SIGNED_CERT` (to platí **odchozím** směrem k SAP/Keycloaku).
+Bez těchto proměnných zůstává HTTP. Jasně odděleno od `SAP_CA_BUNDLE` a
+`SAP_ALLOW_SELF_SIGNED_CERT` (ty platí **odchozím** směrem k SAP/Keycloaku).
 Server staví TLS kontext zpřísněně: vynucená minimální verze, server cipher
 preference, komprese/renegociace vypnuté; volitelně pevné ciphery a **mTLS**
 (povinnost klientského certifikátu přes `SAP_TLS_CLIENT_CA_FILE`). Neúplnou
@@ -232,7 +232,7 @@ běží přes HTTPS, Claude Desktop URL přijme přímo — **není potřeba Nod
   "mcpServers": {
     "sapb1-mcp": {
       "command": "npx",
-      "args": ["mcp-remote", "https://mcp.zakaznik.intern/mcp"]
+      "args": ["mcp-remote@0.16.6", "https://mcp.zakaznik.intern/mcp"]
     }
   }
 }

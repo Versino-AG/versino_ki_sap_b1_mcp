@@ -1,4 +1,4 @@
-<!-- translation-of: installer.md@b35cc94027fb -->
+<!-- translation-of: installer.md@48f1bf6ff795 -->
 # Geführte Installation (Windows, empfohlen)
 
 > 🌐 [English](installer.md) · **Deutsch** · [Česky](installer.cs.md)
@@ -59,20 +59,29 @@ Setup starten und dem Assistenten folgen. Er fragt der Reihe nach ab:
    eingebauten Schlüssel). Ist er ungültig oder abgelaufen, geht es nicht weiter. Der
    Enrollment-Token (für Erneuerung) steckt darin — ihr müsst **nichts** weiter von Hand
    eintragen.
-4. **Service-Layer-Verbindung** — eure SL-URL eingeben
+4. **Service-Layer-Zertifikat** (empfohlen, wenn das Zertifikat selbstsigniert ist oder
+   von einer eigenen CA stammt) — das CA-Zertifikat als PEM-Datei wählen. Der Installer
+   prüft, ob sie lesbar ist und einen Block `BEGIN CERTIFICATE` enthält, nutzt sie für
+   die folgenden Prüfungen und schreibt sie als `SAP_CA_BUNDLE` in die `.env`; die
+   Zertifikatsprüfung bleibt eingeschaltet. Bei einem Zertifikat einer öffentlichen CA
+   bleibt das Feld leer. Der Pfad darf nur einfache ASCII-Zeichen enthalten (keine
+   Umlaute).
+5. **Service-Layer-Verbindung** — eure SL-URL eingeben
    (`https://<host>:50000/b1s/v2/`). Der Installer prüft die **Erreichbarkeit** des
    Servers. Verlangt der Service Layer (wie üblich) eine Anmeldung, gilt das **als
    erreichbar** — nur eine echte Nichterreichbarkeit (falsche Adresse, Netz/Firewall,
    Zertifikatsproblem) wird gemeldet.
-5. **CompanyDB(s)** — die wählbaren Datenbanken (kommagetrennt). Optional könnt ihr hier
+6. **CompanyDB(s)** — die wählbaren Datenbanken (kommagetrennt). Optional könnt ihr hier
    einen **Test-Login** (Benutzer/Passwort) eingeben; der Installer prüft damit DB-Name
    und Zugang. Diese Test-Zugangsdaten werden **nicht gespeichert**.
-6. **Erreichbarkeit** — Port (Standard `8000`) und optional die öffentliche URL. Lokal
+7. **Erreichbarkeit** — Port (Standard `8000`) und optional die öffentliche URL. Lokal
    genügt der Port; im Netzbetrieb die öffentliche HTTPS-URL (Reverse-Proxy, siehe
    [installation-zentral.de.md](installation-zentral.de.md)).
-7. **Optionen**:
+8. **Optionen**:
    - **Schreibzugriff erlauben** (`READ_WRITE` statt nur Lesen)
-   - **Selbstsigniertes SL-Zertifikat akzeptieren**
+   - **Selbstsigniertes SL-Zertifikat ohne Prüfung akzeptieren** — nur als Notlösung für
+     Testsysteme; besser die CA-Datei aus Schritt 4. Wurde eine CA-Datei gewählt, gewinnt
+     sie und dieser Schalter wird nicht übernommen.
    - **Als Windows-Dienst einrichten** — der Server läuft dann automatisch (auch ohne
      angemeldeten Benutzer)
    - **Claude-Desktop-Konfiguration automatisch eintragen** (standardmäßig an)

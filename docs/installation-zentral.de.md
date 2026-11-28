@@ -1,4 +1,4 @@
-<!-- translation-of: installation-zentral.md@3eb61e7353a8 -->
+<!-- translation-of: installation-zentral.md@389a83b94b56 -->
 # SAP-B1-MCP zentral betreiben (eine Instanz für alle Arbeitsplätze)
 
 > 🌐 [English](installation-zentral.md) · **Deutsch** · [Česky](installation-zentral.cs.md)
@@ -120,8 +120,8 @@ SAP_PUBLIC_URL=https://mcp.kunde.intern:8000
 # SAP_TLS_CIPHERS=...                     # OpenSSL-Cipher-String pinnen (nur TLS 1.2)
 # SAP_TLS_CLIENT_CA_FILE=/etc/ssl/ca.pem # erzwingt Client-Zertifikate (mTLS)
 ```
-Ohne diese Variablen bleibt es bei HTTP. Klar getrennt von
-`SAP_ALLOW_SELF_SIGNED_CERT` (das gilt **ausgehend** zu SAP/Keycloak). Der Server
+Ohne diese Variablen bleibt es bei HTTP. Klar getrennt von `SAP_CA_BUNDLE` und
+`SAP_ALLOW_SELF_SIGNED_CERT` (die gelten **ausgehend** zu SAP/Keycloak). Der Server
 baut den TLS-Kontext gehärtet auf: erzwungene Mindestversion, Server-Cipher-
 Preference, Kompression/Renegotiation aus; optional feste Ciphers und **mTLS**
 (Client-Zertifikatspflicht via `SAP_TLS_CLIENT_CA_FILE`). Eine unvollständige
@@ -238,7 +238,7 @@ nötig.
   "mcpServers": {
     "sapb1-mcp": {
       "command": "npx",
-      "args": ["mcp-remote", "https://mcp.kunde.intern/mcp"]
+      "args": ["mcp-remote@0.16.6", "https://mcp.kunde.intern/mcp"]
     }
   }
 }

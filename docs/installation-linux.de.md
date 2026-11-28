@@ -1,4 +1,4 @@
-<!-- translation-of: installation-linux.md@825665be4899 -->
+<!-- translation-of: installation-linux.md@a5abfe05d76e -->
 # SAP-B1-MCP unter Linux betreiben (manuell)
 
 > 🌐 [English](installation-linux.md) · **Deutsch** · [Česky](installation-linux.cs.md)
@@ -39,8 +39,11 @@ SAP_AUTH_MODE=basic
 # Zugriffsmodus: READ_ONLY oder READ_WRITE
 SAP_OPERATION_MODE=READ_ONLY
 
-# Nur bei selbstsigniertem SL-Zertifikat
-SAP_ALLOW_SELF_SIGNED_CERT=true
+# Nur bei selbstsigniertem SL-Zertifikat oder eigener CA: deren CA-Zertifikat
+# (PEM); die Zertifikatsprüfung bleibt eingeschaltet
+# SAP_CA_BUNDLE=/opt/sapb1-mcp/sap-ca.pem
+# Notlösung nur für Testsysteme, schaltet die Prüfung ab:
+# SAP_ALLOW_SELF_SIGNED_CERT=true
 
 # Öffentliche Adresse dieser Instanz — nötig für den Browser-Login (sonst liefert
 # "connect" keinen Login-Link). Lokal: http://127.0.0.1:8000 (Port muss zum
@@ -93,7 +96,7 @@ sudo systemctl enable --now sapb1-mcp
 ## 5. An LLM-Clients anbinden
 - **Streamable-HTTP-fähige Clients** (Claude Desktop Custom Connector, Cline, Continue,
   Cursor …): auf `http://<host>:8000/mcp` zeigen.
-- **Nur-stdio-Clients:** Bridge `npx mcp-remote http://<host>:8000/mcp` (benötigt Node.js).
+- **Nur-stdio-Clients:** Bridge `npx mcp-remote@0.16.6 http://<host>:8000/mcp` (benötigt Node.js).
 
 Die Schritte zur Claude-Desktop-Anbindung sind identisch zu Windows —
 siehe [installation-windows.de.md](installation-windows.de.md), Abschnitt 4.

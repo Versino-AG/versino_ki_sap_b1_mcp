@@ -6,6 +6,25 @@ The most important changes per version, in plain words. The running version is
 shown by `sapb1-mcp --version`, and the assistant knows it too (ask *"Which
 version is running?"*).
 
+## 3.11.0 — 2026-11-26
+
+- **The password no longer goes into the chat.** By default, user and password
+  can no longer be typed into the chat. Sign in through the dialog of your chat
+  client, the sign-in card in the chat or the sign-in link in the browser; these
+  ways work as before. Administrators can switch the old way back on with
+  `SAP_DISABLE_INLINE_LOGIN=false`; we do not recommend it
+  → [konfiguration.md](konfiguration.md).
+- **Check self-signed certificates instead of switching the check off.** Enter
+  the CA file (PEM) of your Service Layer as `SAP_CA_BUNDLE`; the guided
+  installer asks for it on a page of its own. Certificate checking stays on
+  → [installer.md](installer.md).
+- **A more complete audit file.** `sapb1-mcp-audit.log` now also records
+  successful sign-ins and executed changes, not only failures.
+- **Expired sessions close by themselves**, even when nobody uses them any more;
+  the password does not stay in memory.
+- **No update check at startup.** The server no longer asks the internet for a
+  newer version when it starts.
+
 ## 3.10.3 — 2026-11-28
 
 - **Security update of the development tools.** Three helper libraries used only

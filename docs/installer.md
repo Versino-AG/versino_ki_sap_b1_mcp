@@ -58,20 +58,28 @@ Start the setup and follow the wizard. It asks in order:
    (signature + expiry against the embedded key). If it is invalid or expired,
    the flow stops. The enrollment token (for renewal) is inside — you need to
    enter **nothing** else by hand.
-4. **Service Layer connection** — enter your SL URL
+4. **Service Layer certificate** (recommended if the certificate is self-signed or
+   issued by your own CA) — choose the CA certificate as a PEM file. The installer
+   checks that it is readable and contains a `BEGIN CERTIFICATE` block, uses it for
+   the following checks and writes it as `SAP_CA_BUNDLE` into the `.env`;
+   certificate verification stays on. Leave the field empty for a certificate from
+   a public CA. The path may contain only plain ASCII characters (no umlauts).
+5. **Service Layer connection** — enter your SL URL
    (`https://<host>:50000/b1s/v2/`). The installer checks the server's
    **reachability**. If the Service Layer (as usual) demands a sign-in, that
    counts **as reachable** — only true unreachability (wrong address,
    network/firewall, certificate problem) is reported.
-5. **CompanyDB(s)** — the selectable databases (comma-separated). Optionally you
+6. **CompanyDB(s)** — the selectable databases (comma-separated). Optionally you
    can enter a **test login** (user/password) here; the installer verifies DB
    name and access with it. These test credentials are **not stored**.
-6. **Reachability** — port (default `8000`) and optionally the public URL.
+7. **Reachability** — port (default `8000`) and optionally the public URL.
    Locally the port suffices; on the network the public HTTPS URL (reverse
    proxy, see [installation-zentral.md](installation-zentral.md)).
-7. **Options**:
+8. **Options**:
    - **Allow write access** (`READ_WRITE` instead of read-only)
-   - **Accept self-signed SL certificate**
+   - **Accept self-signed SL certificate without verification** — a fallback for
+     test systems only; prefer the CA file from step 4. If a CA file was chosen,
+     it wins and this switch is not applied.
    - **Set up as a Windows service** — the server then runs automatically
      (even without a signed-in user)
    - **Add the Claude Desktop configuration automatically** (on by default)
