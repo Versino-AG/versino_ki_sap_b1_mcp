@@ -1,10 +1,17 @@
-<!-- translation-of: neuigkeiten.md@e4c87c65eda6 -->
+<!-- translation-of: neuigkeiten.md@f2976cdefbaf -->
 # Novinky
 
 > 🌐 [English](neuigkeiten.md) · [Deutsch](neuigkeiten.de.md) · **Česky**
 
 Nejdůležitější změny v každé verzi, jednoduše. Běžící verzi ukáže
 `sapb1-mcp --version` a asistent ji zná také (zeptejte se *„Jaká verze běží?"*).
+
+## 3.10.3 — 2026-11-28
+
+- **Bezpečnostní aktualizace vývojářských nástrojů.** Tři pomocné knihovny,
+  které se používají jen při sestavování a kontrole softwaru, byly aktualizovány
+  na opravené verze. Program, který u vás běží, je beze změny a chová se přesně
+  jako ve verzi 3.10.2.
 
 ## 3.10.2 — 2026-11-16
 

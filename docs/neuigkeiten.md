@@ -6,6 +6,12 @@ The most important changes per version, in plain words. The running version is
 shown by `sapb1-mcp --version`, and the assistant knows it too (ask *"Which
 version is running?"*).
 
+## 3.10.3 — 2026-11-28
+
+- **Security update of the development tools.** Three helper libraries used only
+  when building and checking the software were updated to fixed versions. The
+  program you run is unchanged and behaves exactly as in 3.10.2.
+
 ## 3.10.2 — 2026-11-16
 
 - **Sign in on a card in the chat.** In Claude Desktop and claude.ai a small

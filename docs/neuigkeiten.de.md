@@ -1,4 +1,4 @@
-<!-- translation-of: neuigkeiten.md@e4c87c65eda6 -->
+<!-- translation-of: neuigkeiten.md@f2976cdefbaf -->
 # Neuigkeiten
 
 > 🌐 [English](neuigkeiten.md) · **Deutsch** · [Česky](neuigkeiten.cs.md)
@@ -6,6 +6,13 @@
 Die wichtigsten Änderungen je Version, in einfachen Worten. Die laufende Version
 zeigt `sapb1-mcp --version`, und der Assistent kennt sie auch (fragt *„Welche
 Version läuft?"*).
+
+## 3.10.3 — 2026-11-28
+
+- **Sicherheits-Update der Entwicklungswerkzeuge.** Drei Hilfsbibliotheken, die
+  nur beim Bauen und Prüfen der Software gebraucht werden, wurden auf korrigierte
+  Versionen gehoben. Das Programm, das bei Ihnen läuft, ist unverändert und
+  verhält sich genau wie in 3.10.2.
 
 ## 3.10.2 — 2026-11-16
 
