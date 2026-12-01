@@ -1,4 +1,4 @@
-<!-- translation-of: neuigkeiten.md@effae30d0318 -->
+<!-- translation-of: neuigkeiten.md@af834bc259c5 -->
 # Neuigkeiten
 
 > 🌐 [English](neuigkeiten.md) · **Deutsch** · [Česky](neuigkeiten.cs.md)
@@ -6,6 +6,13 @@
 Die wichtigsten Änderungen je Version, in einfachen Worten. Die laufende Version
 zeigt `sapb1-mcp --version`, und der Assistent kennt sie auch (fragt *„Welche
 Version läuft?"*).
+
+## 3.11.1 — 2026-12-01
+
+- **Sicherheitsupdate für die Build-Werkzeuge.** Das Build-Werkzeug uv ist auf
+  eine Version ohne bekannte Schwäche im mitgelieferten Zertifikatsspeicher
+  festgelegt. Der Server, den Sie betreiben, ändert sich nicht; bestehende
+  Installationen müssen nichts tun.
 
 ## 3.11.0 — 2026-11-26
 

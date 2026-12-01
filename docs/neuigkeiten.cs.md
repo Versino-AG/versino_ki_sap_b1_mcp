@@ -1,10 +1,16 @@
-<!-- translation-of: neuigkeiten.md@effae30d0318 -->
+<!-- translation-of: neuigkeiten.md@af834bc259c5 -->
 # Novinky
 
 > 🌐 [English](neuigkeiten.md) · [Deutsch](neuigkeiten.de.md) · **Česky**
 
 Nejdůležitější změny v každé verzi, jednoduše. Běžící verzi ukáže
 `sapb1-mcp --version` a asistent ji zná také (zeptejte se *„Jaká verze běží?"*).
+
+## 3.11.1 — 2026-12-01
+
+- **Bezpečnostní aktualizace nástrojů pro sestavení.** Nástroj uv je pevně
+  nastaven na verzi bez známé slabiny v dodávaném úložišti certifikátů. Server,
+  který provozujete, se nemění; stávající instalace nemusí nic dělat.
 
 ## 3.11.0 — 2026-11-26
 

@@ -6,6 +6,12 @@ The most important changes per version, in plain words. The running version is
 shown by `sapb1-mcp --version`, and the assistant knows it too (ask *"Which
 version is running?"*).
 
+## 3.11.1 — 2026-12-01
+
+- **Security update for the build tooling.** The build tool uv is pinned to a
+  version without a known weakness in its bundled certificate store. The
+  server you run does not change; nothing to do for existing installations.
+
 ## 3.11.0 — 2026-11-26
 
 - **The password no longer goes into the chat.** By default, user and password
