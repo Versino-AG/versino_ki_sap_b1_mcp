@@ -1,4 +1,4 @@
-<!-- translation-of: neuigkeiten.md@af834bc259c5 -->
+<!-- translation-of: neuigkeiten.md@4b86ad2e3a40 -->
 # Neuigkeiten
 
 > 🌐 [English](neuigkeiten.md) · **Deutsch** · [Česky](neuigkeiten.cs.md)
@@ -6,6 +6,17 @@
 Die wichtigsten Änderungen je Version, in einfachen Worten. Die laufende Version
 zeigt `sapb1-mcp --version`, und der Assistent kennt sie auch (fragt *„Welche
 Version läuft?"*).
+
+## 3.11.2 — 2026-12-17
+
+- **Die Anmeldung über den SAP-Anmeldedienst startet jetzt zuverlässig.** Wer nur
+  `SAP_SLD_URL` setzt und die Token-URL weglässt, bekommt beim Start keine Meldung
+  über eine unvollständige Konfiguration mehr; der Server ermittelt die
+  Anmelde-Endpunkte selbst. Client-ID und Client-Secret bleiben Pflicht. Schlägt
+  die Ermittlung fehl, sagt die Startmeldung das jetzt in klaren Worten.
+- **Werkzeuge teilen Ihrem Chat-Client mit, was sie tun.** Jedes Werkzeug gibt
+  jetzt an, ob es nur liest oder auch Daten ändert, damit der Client sinnvoller
+  um Erlaubnis fragen kann. Am Verhalten der Werkzeuge ändert sich nichts.
 
 ## 3.11.1 — 2026-12-01
 

@@ -1,10 +1,21 @@
-<!-- translation-of: neuigkeiten.md@af834bc259c5 -->
+<!-- translation-of: neuigkeiten.md@4b86ad2e3a40 -->
 # Novinky
 
 > 🌐 [English](neuigkeiten.md) · [Deutsch](neuigkeiten.de.md) · **Česky**
 
 Nejdůležitější změny v každé verzi, jednoduše. Běžící verzi ukáže
 `sapb1-mcp --version` a asistent ji zná také (zeptejte se *„Jaká verze běží?"*).
+
+## 3.11.2 — 2026-12-17
+
+- **Přihlášení přes přihlašovací službu SAP nyní startuje spolehlivě.** Pokud
+  nastavíte pouze `SAP_SLD_URL` a vynecháte adresu URL tokenu, server už při
+  spuštění nekončí se zprávou o neúplné konfiguraci; přihlašovací koncové body
+  vyhledá sám. ID klienta a tajný klíč klienta jsou i nadále povinné. Pokud se
+  vyhledání nezdaří, spouštěcí zpráva na to nyní upozorní srozumitelně.
+- **Nástroje sdělují vašemu chatovacímu klientovi, co dělají.** Každý nástroj
+  nyní uvádí, zda pouze čte, nebo také mění data, takže klient se může na
+  oprávnění ptát rozumněji. Na chování nástrojů se nic nemění.
 
 ## 3.11.1 — 2026-12-01
 

@@ -6,6 +6,17 @@ The most important changes per version, in plain words. The running version is
 shown by `sapb1-mcp --version`, and the assistant knows it too (ask *"Which
 version is running?"*).
 
+## 3.11.2 — 2026-12-17
+
+- **Sign-in through the SAP login service now starts reliably.** If you only set
+  `SAP_SLD_URL` and leave out the token URL, the server no longer stops at
+  startup with an incomplete-configuration message; it looks up the sign-in
+  endpoints itself. Client ID and client secret are still required. If the
+  lookup fails, the start message now says so in plain words.
+- **Tools tell your chat client what they do.** Every tool now states whether it
+  only reads or also changes data, so the client can ask for permission more
+  sensibly. Nothing changes in how the tools behave.
+
 ## 3.11.1 — 2026-12-01
 
 - **Security update for the build tooling.** The build tool uv is pinned to a
