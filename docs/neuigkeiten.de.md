@@ -1,4 +1,4 @@
-<!-- translation-of: neuigkeiten.md@4b86ad2e3a40 -->
+<!-- translation-of: neuigkeiten.md@d6172d357f2d -->
 # Neuigkeiten
 
 > 🌐 [English](neuigkeiten.md) · **Deutsch** · [Česky](neuigkeiten.cs.md)
@@ -6,6 +6,15 @@
 Die wichtigsten Änderungen je Version, in einfachen Worten. Die laufende Version
 zeigt `sapb1-mcp --version`, und der Assistent kennt sie auch (fragt *„Welche
 Version läuft?"*).
+
+## 3.11.3 — 2026-12-22
+
+- **Sicherheitsupdate für eine Dokumentationsbibliothek.** Die Bibliothek
+  docutils, die der Server nur indirekt über sein Kommandozeilenwerkzeug nutzt,
+  wird von 0.22.4 auf 0.23.2 aktualisiert und schließt damit zwei veröffentlichte
+  Schwachstellen (CVE-2026-144963 und CVE-2026-144966). Der Server nutzt die
+  betroffenen Ausgabeformate nicht, Sie müssen also nichts tun; am Verhalten der
+  Werkzeuge ändert sich nichts.
 
 ## 3.11.2 — 2026-12-17
 

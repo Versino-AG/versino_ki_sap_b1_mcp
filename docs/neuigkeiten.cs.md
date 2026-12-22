@@ -1,10 +1,18 @@
-<!-- translation-of: neuigkeiten.md@4b86ad2e3a40 -->
+<!-- translation-of: neuigkeiten.md@d6172d357f2d -->
 # Novinky
 
 > 🌐 [English](neuigkeiten.md) · [Deutsch](neuigkeiten.de.md) · **Česky**
 
 Nejdůležitější změny v každé verzi, jednoduše. Běžící verzi ukáže
 `sapb1-mcp --version` a asistent ji zná také (zeptejte se *„Jaká verze běží?"*).
+
+## 3.11.3 — 2026-12-22
+
+- **Bezpečnostní aktualizace dokumentační knihovny.** Knihovna docutils, kterou
+  server používá pouze nepřímo přes svůj nástroj příkazového řádku, se
+  aktualizuje z verze 0.22.4 na 0.23.2 a uzavírá tím dvě zveřejněné zranitelnosti
+  (CVE-2026-144963 a CVE-2026-144966). Server dotčené výstupní formáty nepoužívá,
+  takže na vaší straně není třeba nic dělat; na chování nástrojů se nic nemění.
 
 ## 3.11.2 — 2026-12-17
 

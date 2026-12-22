@@ -6,6 +6,14 @@ The most important changes per version, in plain words. The running version is
 shown by `sapb1-mcp --version`, and the assistant knows it too (ask *"Which
 version is running?"*).
 
+## 3.11.3 — 2026-12-22
+
+- **Security update for a documentation library.** The library docutils, which
+  the server uses only indirectly through its command-line tooling, is updated
+  from 0.22.4 to 0.23.2 to close two published vulnerabilities (CVE-2026-144963
+  and CVE-2026-144966). The server does not use the affected output formats, so
+  no action is needed on your side; nothing changes in how the tools behave.
+
 ## 3.11.2 — 2026-12-17
 
 - **Sign-in through the SAP login service now starts reliably.** If you only set
